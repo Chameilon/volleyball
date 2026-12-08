@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python-reference:
+    # Executed Python twins of the simulation: verifies ball physics and rally logic without Godot.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I tools/physics_check.py
+
+  godot-tests:
+    # First real execution of the GDScript code. Fix anything this reports before building the APK.
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: godot --headless --path . --import || true
+      - name: Ball physics tests
+        run: godot --headless --path . -s tests/test_ball_physics.gd
+      - name: Match simulation tests
+        run: godot --headless --path . -s tests/test_match_sim.gd
