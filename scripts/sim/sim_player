@@ -1,0 +1,39 @@
+class_name SimPlayer
+extends RefCounted
+## Simulation-side athlete. Nodes (PlayerActor) only mirror this state; the sim never reads from nodes.
+## pos is (court x, court z). zone is the current rotation position 1..6 (FIVB numbering).
+
+const FRONT_ZONES := [2, 3, 4]
+
+var team := 0
+var role := ""
+var zone := 1
+var profile: PhysicalProfile
+var skills: SkillSet
+
+var pos := Vector2.ZERO
+var vel := Vector2.ZERO
+var target := Vector2.ZERO
+var react_until := 0.0
+var block_until := 0.0
+
+
+func reach() -> float:
+	return profile.standing_reach_m
+
+
+func block_reach() -> float:
+	return profile.standing_reach_m + 0.85 * profile.vertical_jump_m
+
+
+## Highest point at which this athlete can hit an attack.
+func hit_max() -> float:
+	return minf(3.05, profile.standing_reach_m + 0.85 * profile.vertical_jump_m)
+
+
+func is_front() -> bool:
+	return zone in FRONT_ZONES
+
+
+func is_hitter() -> bool:
+	return is_front() and role != "Setter"
